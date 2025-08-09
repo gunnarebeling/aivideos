@@ -21,6 +21,10 @@
     "test:conversion": "vitest tests/video-processing/converter.test.ts",
     "test:chunking": "vitest tests/video-processing/chunker.test.ts",
     "test:integration": "vitest tests/video-processing/integration.test.ts",
+    "test:vector-db": "vitest tests/vector-db",
+    "test:vector-db-unit": "vitest tests/vector-db/database.test.ts tests/vector-db/embeddings.test.ts tests/vector-db/operations.test.ts",
+    "test:vector-db-integration": "vitest tests/vector-db/pipeline.test.ts tests/vector-db/integration.test.ts",
+    "test:all": "vitest tests/",
     "clean": "rm -rf dist"
   },
   "keywords": [
