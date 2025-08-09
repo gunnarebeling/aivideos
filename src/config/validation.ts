@@ -26,8 +26,8 @@ export function validateEnv(env: NodeJS.ProcessEnv): EnvSchema {
   
   // Validate vector DB provider value
   if (env.VECTOR_DB_PROVIDER && 
-      !['pinecone', 'weaviate', 'chroma'].includes(env.VECTOR_DB_PROVIDER)) {
-    errors.push('VECTOR_DB_PROVIDER must be one of: pinecone, weaviate, chroma');
+      !['pinecone', 'weaviate', 'chroma', 'postgresql'].includes(env.VECTOR_DB_PROVIDER)) {
+    errors.push('VECTOR_DB_PROVIDER must be one of: pinecone, weaviate, chroma, postgresql');
   }
   
   // Validate PORT is numeric

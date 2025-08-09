@@ -37,13 +37,29 @@ export function loadConfig(): AppConfig {
       rateLimitMax: isProduction ? 100 : 1000, // requests per window
     },
     
-    // Vector database configuration
-    vectorDb: {
-      provider: env.VECTOR_DB_PROVIDER as 'pinecone' | 'weaviate' | 'chroma',
-      url: env.VECTOR_DB_URL,
-      apiKey: env.VECTOR_DB_API_KEY,
-      indexName: env.VECTOR_DB_INDEX_NAME || 'ai-videos',
-      dimensions: 1536, // OpenAI embedding dimensions
+    // PostgreSQL database configuration with pgvector support
+    postgres: {
+      host: env.POSTGRES_HOST || 'localhost',
+      port: parseInt(env.POSTGRES_PORT || '5432'),
+      database: env.POSTGRES_DATABASE || 'aivideos',
+      username: env.POSTGRES_USERNAME || 'aivideos_user',
+      password: env.POSTGRES_PASSWORD || 'aivideos_password',
+      ssl: env.POSTGRES_SSL === 'true',
+      maxConnections: parseInt(env.POSTGRES_MAX_CONNECTIONS || '20'),
+      idleTimeoutMs: 30000,
+      connectionTimeoutMs: 5000,
+    },
+    
+    // Vector embedding configuration
+    vectorConfig: {
+      dimensions: parseInt(env.VECTOR_DIMENSIONS || '1536'),
+      similarityThreshold: parseFloat(env.VECTOR_SIMILARITY_THRESHOLD || '0.7'),
+      maxResults: parseInt(env.VECTOR_MAX_RESULTS || '10'),
+      cacheExpirationMs: parseInt(env.VECTOR_CACHE_EXPIRATION_MS || '3600000'), // 1 hour
+      indexType: (env.VECTOR_INDEX_TYPE as 'ivfflat' | 'hnsw') || 'ivfflat',
+      lists: 100, // for ivfflat index
+      efConstruction: 64, // for hnsw index  
+      efSearch: 40, // for hnsw index
     },
     
     // AI services configuration
@@ -93,7 +109,7 @@ export function loadConfig(): AppConfig {
     
     // Feature flags
     features: {
-      enableVectorDb: !!env.VECTOR_DB_URL,
+      enableVectorDb: true, // PostgreSQL with pgvector is our vector database
       enableVideoProcessing: true,
       enableAIGeneration: !!env.OPENAI_API_KEY,
       enableMetrics: isProduction,
@@ -109,7 +125,8 @@ export const config = loadConfig();
 // Export individual config sections for convenience
 export const {
   server: serverConfig,
-  vectorDb: vectorDbConfig,
+  postgres: postgresConfig,
+  vectorConfig,
   openai: openaiConfig,
   videoServices: videoServicesConfig,
   processing: processingConfig,

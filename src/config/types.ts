@@ -3,13 +3,29 @@
  */
 
 export interface DatabaseConfig {
-  // Vector database configuration
-  vectorDb: {
-    provider: 'pinecone' | 'weaviate' | 'chroma';
-    url: string;
-    apiKey?: string;
-    indexName: string;
+  // PostgreSQL database configuration with pgvector support
+  postgres: {
+    host: string;
+    port: number;
+    database: string;
+    username: string;
+    password: string;
+    ssl?: boolean;
+    maxConnections: number;
+    idleTimeoutMs: number;
+    connectionTimeoutMs: number;
+  };
+  
+  // Vector embedding configuration
+  vectorConfig: {
     dimensions: number;
+    similarityThreshold: number;
+    maxResults: number;
+    cacheExpirationMs: number;
+    indexType: 'ivfflat' | 'hnsw'; // pgvector index types
+    lists?: number; // for ivfflat index
+    efConstruction?: number; // for hnsw index
+    efSearch?: number; // for hnsw index
   };
 }
 
@@ -103,11 +119,21 @@ export interface EnvSchema {
   PORT: string;
   HOST?: string;
   
-  // Database
-  VECTOR_DB_PROVIDER: string;
-  VECTOR_DB_URL: string;
-  VECTOR_DB_API_KEY?: string;
-  VECTOR_DB_INDEX_NAME: string;
+  // PostgreSQL Database
+  POSTGRES_HOST?: string;
+  POSTGRES_PORT?: string;
+  POSTGRES_DATABASE?: string;
+  POSTGRES_USERNAME?: string;
+  POSTGRES_PASSWORD?: string;
+  POSTGRES_SSL?: string;
+  POSTGRES_MAX_CONNECTIONS?: string;
+  
+  // Vector configuration
+  VECTOR_DIMENSIONS?: string;
+  VECTOR_SIMILARITY_THRESHOLD?: string;
+  VECTOR_MAX_RESULTS?: string;
+  VECTOR_CACHE_EXPIRATION_MS?: string;
+  VECTOR_INDEX_TYPE?: string;
   
   // AI Services
   OPENAI_API_KEY: string;
